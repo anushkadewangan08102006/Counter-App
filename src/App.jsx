@@ -1,50 +1,82 @@
+
+
 import { useState } from "react";
 import "./App.css";
+
 function App() {
   const [count, setCount] = useState(0);
+  const [step, setStep] = useState(1);
+  const [history, setHistory] = useState([0]);
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
-  const [preview, setPreview] = useState("");
-  const [liked,setLiked]=useState(false);
-  const [likes,setLikes]=useState(10);
 
-  function handleLike() {
-    setLiked(!liked);
-    setLikes((prev) =>liked?prev- 1 : prev + 1);
+  function handleIncrement() {
+    const newCount = count + Number(step);
+
+    setCount((prev) => prev + Number(step));
+    setHistory((prev) => [...prev, newCount].slice(-5));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    setPreview(text);
-    setText("");
+  function handleDecrement() {
+    const newCount = Math.max(0, count - Number(step));
+
+    if (newCount !== count) {
+      setCount((prev) => Math.max(0, prev - Number(step)));
+      setHistory((prev) => [...prev, newCount].slice(-5));
+    }
   }
+
+  function handleReset() {
+    setCount(0);
+    setHistory((prev) => [...prev, 0].slice(-5));
+  }
+
   return (
-   
     <div>
-      <h1>Counter: {count}</h1>
-      <div className="buttons">
-      <button onClick={() => setCount(count + 1)}>Increment</button>
+      <h1>Counter App</h1>
 
-      <button onClick={() => setCount(Math.max(0, count - 1))}disabled={count === 0}>Decrement</button>
-      <button onClick={() => setCount(count +3)}>ADD 3</button>
-      <button onClick={() => setCount(count -3)}>SUBTRACT 3</button>
-      <button onClick={() => setOpen(!open)}>{open?"Close":"Open"}</button>
-      <button onClick={() => setCount(0)}>Reset</button>
+      <h2>Count: {count}</h2>
+
+      <div className="buttons">
+        <button onClick={handleIncrement}>+</button>
+
+        <button onClick={handleDecrement} disabled={count === 0}>
+          -
+        </button>
+
+        <button onClick={handleReset}>Reset</button>
       </div>
 
-      <form onSubmit={handleSubmit}>
-        <input type="text" value={text} onChange={(e)=>setText(e.target.value)} placeholder="Enter something"/>
-        <button type="submit">Submit</button>
-      </form>
+      <br />
 
-      <h2>Preview</h2>
-      <p>{preview}</p>
-      <div>
-      <button onClick={handleLike}>{liked?"❤️":"🤍"}</button>
-      <h2>Likes:{likes}</h2>
+      <label>Step Size: </label>
+
+      <input
+        type="number"
+        min="1"
+        value={step}
+        onChange={(e) =>
+          setStep(Math.max(1, Number(e.target.value)))
+        }
+      />
+
+      <br />
+
+      <button onClick={() => setOpen(!open)}>
+        {open ? "Hide History" : "Show History"}
+      </button>
+
+      {open && (
+        <div>
+          <h2>History</h2>
+
+          <ul>
+            {history.map((value, index) => (
+              <li key={index}>{value}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
-    </div>
-    
   );
 }
 
